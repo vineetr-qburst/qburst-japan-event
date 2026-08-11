@@ -23,7 +23,7 @@ services:
     container_name: strapi
     build:
       context: ../backend
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.prod
     ports:
       - "1337:1337"
     environment:
@@ -47,7 +47,7 @@ services:
     container_name: liff
     build:
       context: ../frontend
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.prod
     ports:
       - "5173:80"
     environment:
