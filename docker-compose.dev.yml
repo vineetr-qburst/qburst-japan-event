@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: strapi
+      POSTGRES_USER: strapi
+      POSTGRES_PASSWORD: strapi
+    ports:
+      - "5432:5432"
+    networks:
+      - liff-network
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  strapi:
+    container_name: strapi
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "1337:1337"
+    environment:
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: strapi
+      DATABASE_USERNAME: strapi
+      DATABASE_PASSWORD: strapi
+      DATABASE_SSL: "false"
+      ADMIN_JWT_SECRET: dev_admin_jwt_secret_12345==
+      API_TOKEN_SALT: dev_api_token_salt_12345==
+      JWT_SECRET: dev_jwt_secret_12345==
+      APP_KEYS: toBeModified1,toBeModified2,toBeModified3,toBeModified4
+    depends_on:
+      - postgres
+    networks:
+      - liff-network
+    volumes:
+      - ./backend:/opt/app
+      - ./backend/package.json:/opt/package.json
+      - ./backend/package-lock.json:/opt/package-lock.json
+      - strapi_node_modules:/opt/node_modules
+
+  frontend:
+    container_name: liff
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_LIFF_ID=your-liff-id-here
+      - VITE_STRAPI_URL=http://localhost:1337
+    depends_on:
+      - strapi
+    networks:
+      - liff-network
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+
+networks:
+  liff-network:
+    driver: bridge
+
+volumes:
+  pgdata:
+  strapi_node_modules:
+  frontend_node_modules:

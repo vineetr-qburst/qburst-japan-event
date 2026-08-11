@@ -1,0 +1,13 @@
+{
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/images/*.{png,jpg,gif}", "/css/*", "/js/*"]
+  },
+  "globalHeaders": {
+    "Access-Control-Allow-Origin": "*",
+    "X-Frame-Options": "ALLOW-FROM https://access.line.me/"
+  },
+  "mimeTypes": {
+    ".json": "text/json"
+  }
+}
