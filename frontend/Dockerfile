@@ -1,15 +1,18 @@
-# --- Stage 1: Build the React Application ---
-FROM node:22-alpine
+FROM node:20-alpine
 
-WORKDIR /srv/app
+WORKDIR /app
 
-# Copy dependency manifests first for layer caching
-COPY package*.json ./
+# Copy package files
+COPY package.json package-lock.json* ./
+
+# Install dependencies
 RUN npm install
 
-# Copy rest of the project source
+# Copy the rest of the application
 COPY . .
 
-EXPOSE 5173
+# Expose the development server port
+EXPOSE 3000
 
-CMD ["npm", "run", "dev", "--", "--host"]
+# Run development server
+CMD ["npm", "run", "dev"]

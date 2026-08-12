@@ -52,10 +52,11 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - "5173:5173"
+      - "3000:3000"
     environment:
-      - VITE_LIFF_ID=your-liff-id-here
-      - VITE_STRAPI_URL=http://localhost:1337
+      - NEXT_PUBLIC_LIFF_ID=your-liff-id-here
+      - NEXT_LIFF_CHANNEL_ID=your-liff-channel-id-here
+      - NEXT_STRAPI_URL=http://localhost:1337
     depends_on:
       - strapi
     networks:
