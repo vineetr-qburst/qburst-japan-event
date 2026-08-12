@@ -1,0 +1,42 @@
+{
+  "kind": "collectionType",
+  "collectionName": "event_agendas",
+  "info": {
+    "singularName": "event-agenda",
+    "pluralName": "event-agendas",
+    "displayName": "Event Agenda"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "event": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::event.event",
+      "required": true,
+      "inversedBy": "event_agenda"
+    },
+    "start_time": {
+      "type": "time",
+      "required": true
+    },
+    "duration_minutes": {
+      "type": "integer"
+    },
+    "sort_order": {
+      "type": "integer"
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "tag": {
+      "type": "string"
+    }
+  }
+}

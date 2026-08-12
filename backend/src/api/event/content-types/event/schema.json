@@ -1,0 +1,69 @@
+{
+  "kind": "collectionType",
+  "collectionName": "events",
+  "info": {
+    "singularName": "event",
+    "pluralName": "events",
+    "displayName": "Event"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "banner_image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "event_date_time": {
+      "type": "datetime",
+      "required": true
+    },
+    "room_name": {
+      "type": "string"
+    },
+    "seats_total": {
+      "type": "integer"
+    },
+    "dress_code": {
+      "type": "string"
+    },
+    "host_names": {
+      "type": "string"
+    },
+    "event_agenda": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::event-agenda.event-agenda",
+      "mappedBy": "event"
+    },
+    "event_speakers": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::event-speaker.event-speaker",
+      "mappedBy": "event"
+    },
+    "user_events": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::user-event.user-event",
+      "mappedBy": "event"
+    },
+    "event_address": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::event-address.event-address",
+      "inversedBy": "event"
+    }
+  }
+}

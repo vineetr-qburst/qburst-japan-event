@@ -1,0 +1,36 @@
+{
+  "kind": "collectionType",
+  "collectionName": "event_speakers",
+  "info": {
+    "singularName": "event-speaker",
+    "pluralName": "event-speakers",
+    "displayName": "Event Speaker"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "event": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::event.event",
+      "required": true,
+      "inversedBy": "event_speakers"
+    },
+    "speaker": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::speaker.speaker",
+      "required": true,
+      "inversedBy": "event_speakers"
+    },
+    "speaker_type": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::speaker-type.speaker-type",
+      "required": true,
+      "inversedBy": "event_speakers"
+    }
+  }
+}

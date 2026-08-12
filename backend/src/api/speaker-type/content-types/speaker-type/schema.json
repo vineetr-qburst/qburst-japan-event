@@ -1,0 +1,25 @@
+{
+  "kind": "collectionType",
+  "collectionName": "speaker_types",
+  "info": {
+    "singularName": "speaker-type",
+    "pluralName": "speaker-types",
+    "displayName": "Speaker Type"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "event_speakers": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::event-speaker.event-speaker",
+      "mappedBy": "speaker_type"
+    }
+  }
+}
