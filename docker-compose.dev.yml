@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: strapi
       POSTGRES_PASSWORD: strapi
     ports:
-      - "5432:5432"
+      - "5434:5432"
     networks:
       - liff-network
     volumes:
@@ -26,21 +26,14 @@ services:
       dockerfile: Dockerfile
     ports:
       - "1337:1337"
+    env_file:
+      - ./backend/.env
     environment:
-      DATABASE_CLIENT: postgres
+      # Overrides for the Docker network only - inside Docker, postgres is
+      # reachable via the `postgres` service name on its internal port,
+      # not the host-mapped values in backend/.env.
       DATABASE_HOST: postgres
       DATABASE_PORT: 5432
-      DATABASE_NAME: strapi
-      DATABASE_USERNAME: strapi
-      DATABASE_PASSWORD: strapi
-      DATABASE_SSL: "false"
-      ADMIN_JWT_SECRET: dev_admin_jwt_secret_12345==
-      API_TOKEN_SALT: dev_api_token_salt_12345==
-      JWT_SECRET: dev_jwt_secret_12345==
-      APP_KEYS: toBeModified1,toBeModified2,toBeModified3,toBeModified4
-      LINE_LOGIN_CHANNEL_ID: your-line-login-channel-id
-      AUTH_JWT_SECRET: dev_auth_jwt_secret_12345==
-      LINE_OA_CHANNEL_SECRET: your-line-oa-channel-secret
     depends_on:
       postgres:
         condition: service_healthy
