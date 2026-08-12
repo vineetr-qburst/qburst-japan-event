@@ -1,0 +1,64 @@
+{
+  "kind": "collectionType",
+  "collectionName": "user_events",
+  "info": {
+    "singularName": "user-event",
+    "pluralName": "user-events",
+    "displayName": "User Event"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "event": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::event.event",
+      "required": true,
+      "inversedBy": "user_events"
+    },
+    "attendee": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::attendee.attendee",
+      "required": true,
+      "inversedBy": "user_events"
+    },
+    "user_response": {
+      "type": "enumeration",
+      "default": "pending",
+      "enum": [
+        "yes",
+        "no",
+        "pending"
+      ]
+    },
+    "attendance_status": {
+      "type": "enumeration",
+      "enum": [
+        "registered",
+        "checked_in",
+        "checked_out",
+        "no_show"
+      ]
+    },
+    "seat_number": {
+      "type": "string"
+    },
+    "pass_token": {
+      "type": "string",
+      "unique": true
+    },
+    "line_oa_followed": {
+      "type": "boolean",
+      "default": false
+    },
+    "user_in": {
+      "type": "datetime"
+    },
+    "user_out": {
+      "type": "datetime"
+    }
+  }
+}
