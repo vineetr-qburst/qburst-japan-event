@@ -1,0 +1,39 @@
+# Project Context
+This is a Next.js (App Router) + Tailwind CSS project. Figma designs are pulled in via the Figma MCP server.
+
+## Design Implementation Rules
+
+1. ALWAYS check for existing components in /components before creating new ones.
+   Never duplicate a Button, Input, Card, etc. that already exists — extend or reuse it.
+
+2. NEVER hardcode raw hex colors, px values, or arbitrary Tailwind values (e.g. bg-[#3b82f6], mt-[13px])
+   unless no matching token exists in tailwind.config.ts. Always prefer:
+   - Semantic color tokens (bg-primary, text-muted-foreground) over raw palette classes
+   - Spacing scale (p-4, gap-6) over arbitrary values
+   - If a Figma value doesn't map cleanly to the scale, round to the nearest token and flag it in a comment.
+
+3. When pulling a design via Figma MCP:
+   - Extract layout structure, spacing, typography, and color styles/variables first
+   - Cross-reference Figma variable names against tailwind.config.ts theme tokens
+   - If a design token doesn't exist in the Tailwind config yet, propose adding it rather than
+     inlining the raw value — ask before editing tailwind.config.ts
+
+4. Component structure:
+   - Functional components, TypeScript, named exports
+   - Co-locate component-specific types in the same file unless shared elsewhere
+   - Use existing utility functions (e.g. cn() for className merging) — check /lib/utils first
+
+5. Responsive behavior:
+   - Build mobile-first (unprefixed = mobile, then sm:/md:/lg: for larger breakpoints)
+   - Match Figma's defined breakpoints to the project's tailwind.config screens
+
+6. Accessibility:
+   - Every interactive element needs proper semantic HTML or ARIA roles
+   - Form elements need associated labels
+   - Maintain focus states — don't strip default focus rings without replacing them
+
+7. When generating a component from a Figma selection, output ONLY that component.
+   Don't restructure unrelated files or "helpfully" refactor other components in the same pass.
+
+8. After generating, list any values that couldn't be mapped to existing design tokens
+   so they can be reviewed manually.

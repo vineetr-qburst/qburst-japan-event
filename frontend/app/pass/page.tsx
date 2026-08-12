@@ -1,60 +1,42 @@
-"use client";
+import { getEvent, DEFAULT_EVENT_ID } from "@/lib/event-data";
+import { HeaderTab } from "@/components/HeaderTab";
+import { Header } from "@/components/Header";
+import { PassAtmosphere } from "@/components/PassAtmosphere";
+import { EntryPass } from "@/components/EntryPass";
+import { PassActions } from "@/components/PassActions";
 
-import { useEffect, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
-import { useLiff } from "@/lib/liff-provider";
-
-interface Ticket {
-  qrValue: string;
-  seat: string;
-  name: string;
-}
-
-export default function ViewPassPage() {
-  const { ready, profile } = useLiff();
-  const [ticket, setTicket] = useState<Ticket | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!ready) return;
-    if (!profile?.userId) {
-      setLoading(false);
-      setError("Log in with LINE to view your pass.");
-      return;
-    }
-
-    fetch(`/api/ticket?userId=${encodeURIComponent(profile.userId)}`, {
-      cache: "no-store",
-    })
-      .then(async (res) => {
-        if (!res.ok) throw new Error("No booking found for this account.");
-        return res.json();
-      })
-      .then(setTicket)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, [ready, profile?.userId]);
+// The ticket card (booking-specific QR) is fetched client-side once the LINE
+// profile is available, but the surrounding event details are the same for
+// every visitor — so they're statically generated (SSG) like the other pages.
+export default async function ViewPassPage() {
+  const event = await getEvent(DEFAULT_EVENT_ID);
+  const when = event.infoCards.find((card) => card.label === "When");
+  const where = event.infoCards.find((card) => card.label === "Where");
+  const venue = where ? `${where.primary}, ${where.secondary}` : event.venue;
 
   return (
-    <main className="flex flex-col items-center px-6 py-16 text-center">
-      <h1 className="text-xl font-bold">Your Pass</h1>
+    <main className="relative isolate min-h-screen overflow-hidden bg-background text-foreground">
+      <PassAtmosphere />
 
-      {loading && (
-        <div className="mt-10 h-56 w-56 animate-pulse rounded-2xl bg-neutral-200" />
-      )}
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-md flex-col">
+        <HeaderTab />
+        <Header />
 
-      {!loading && error && (
-        <p className="mt-10 text-sm text-red-600">{error}</p>
-      )}
-
-      {!loading && ticket && (
-        <div className="mt-10 rounded-2xl border border-neutral-200 p-6">
-          <QRCodeSVG value={ticket.qrValue} size={200} />
-          <p className="mt-4 text-sm font-medium">{ticket.name}</p>
-          <p className="text-xs text-neutral-500">Seat {ticket.seat}</p>
+        <div className="flex flex-1 flex-col items-center px-6 pb-36 pt-8">
+          <EntryPass
+            eventTitle={event.title}
+            venue={venue}
+            timeLabel={when?.secondary ?? ""}
+            mapHref="https://www.google.com"
+          />
         </div>
-      )}
+
+        <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-md -translate-x-1/2 border-t border-white/5 bg-black/25 px-6 pb-6 pt-4 backdrop-blur-3xl">
+          <PassActions
+            shareText={`My entry pass for ${event.title} — see you there! ${venue}, ${when?.primary ?? ""} ${when?.secondary ?? ""}`}
+          />
+        </div>
+      </div>
     </main>
   );
 }

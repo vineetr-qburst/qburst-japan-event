@@ -1,15 +1,30 @@
+export type SpeakerAvatar =
+  | { kind: "image"; src: string }
+  | { kind: "initials"; text: string };
+
 export interface Speaker {
   id: string;
   name: string;
+  /** Subtitle, e.g. "LY Corporation • session lead" */
   title: string;
-  photoUrl: string;
+  avatar: SpeakerAvatar;
 }
 
 export interface AgendaItem {
   id: string;
   time: string;
   title: string;
+  duration?: string;
+  tag?: string;
+  description?: string;
   speakerId?: string;
+}
+
+export interface EventInfoCard {
+  label: string;
+  primary: string;
+  secondary: string;
+  href?: string;
 }
 
 export interface EventData {
@@ -17,8 +32,10 @@ export interface EventData {
   title: string;
   description: string;
   date: string;
+  endTime?: string;
   venue: string;
   bannerUrl: string;
+  infoCards: EventInfoCard[];
   agenda: AgendaItem[];
   speakers: Speaker[];
 }
