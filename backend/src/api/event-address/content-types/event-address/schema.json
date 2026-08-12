@@ -1,0 +1,49 @@
+{
+  "kind": "collectionType",
+  "collectionName": "event_addresses",
+  "info": {
+    "singularName": "event-address",
+    "pluralName": "event-addresses",
+    "displayName": "Event Address"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "event": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::event.event",
+      "required": true,
+      "mappedBy": "event_address"
+    },
+    "address_1": {
+      "type": "string"
+    },
+    "address_2": {
+      "type": "string"
+    },
+    "pincode": {
+      "type": "string"
+    },
+    "district": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "landmark": {
+      "type": "string"
+    },
+    "latitude": {
+      "type": "decimal"
+    },
+    "longitude": {
+      "type": "decimal"
+    },
+    "map_link": {
+      "type": "string"
+    }
+  }
+}

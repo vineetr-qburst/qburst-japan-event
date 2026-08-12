@@ -23,7 +23,17 @@ const config: Core.Config.Middlewares = [
   'strapi::cors',
   'strapi::poweredBy',
   'strapi::query',
-  'strapi::body',
+  // `includeUnparsed` keeps the raw request body available (see
+  // Symbol.for('unparsedBody') on ctx.request.body) so the LINE webhook
+  // handler can verify the X-Line-Signature HMAC against the exact bytes
+  // LINE sent, instead of a JSON.stringify of the re-parsed body.
+  {
+    name: 'strapi::body',
+    config: {
+      patchKoa: true,
+      includeUnparsed: true,
+    },
+  },
   'strapi::session',
   'strapi::favicon',
   'strapi::public',

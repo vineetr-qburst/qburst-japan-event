@@ -1,8 +1,7 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15-alpine
+    container_name: postgres
     environment:
       POSTGRES_DB: strapi
       POSTGRES_USER: strapi
@@ -13,6 +12,12 @@ services:
       - liff-network
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U strapi -d strapi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
   strapi:
     container_name: strapi
@@ -33,8 +38,13 @@ services:
       API_TOKEN_SALT: dev_api_token_salt_12345==
       JWT_SECRET: dev_jwt_secret_12345==
       APP_KEYS: toBeModified1,toBeModified2,toBeModified3,toBeModified4
+      LINE_LOGIN_CHANNEL_ID: your-line-login-channel-id
+      AUTH_JWT_SECRET: dev_auth_jwt_secret_12345==
+      LINE_OA_CHANNEL_SECRET: your-line-oa-channel-secret
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
     networks:
       - liff-network
     volumes:
