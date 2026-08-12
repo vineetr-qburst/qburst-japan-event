@@ -1,34 +1,40 @@
-# React + TypeScript + Vite
+# LIFF Event Booking App
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Next.js 14 (App Router) + TypeScript + Tailwind. Built to match this flow:
 
-Currently, two official plugins are available:
+1. **Home** — static invitation view, or (if already booked) Agenda + View Pass buttons
+2. **Event details** — static agenda/speakers, "Accept Invitation" button (hidden if already booked)
+3. **Confirm seat** — prefilled from LINE profile if logged in, otherwise manual entry; submits a booking
+4. **Success → Home** — now shows Agenda + View Pass instead of View Invitation
+5. **View Pass** — QR code for check-in
+6. **Agenda (revisit)** — same event page, Accept Invitation hidden
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Rendering strategy
 
-## React Compiler
+| Page | Rendering | Notes |
+|---|---|---|
+| `/` (home) | SSG | Static shell; CTA set decided client-side in `HomeActions.tsx` |
+| `/event` | SSG (+ISR-ready) | Agenda/speakers from `lib/event-data.ts`; swap in a real CMS fetch with `next: { revalidate }` |
+| `/confirm` | SSG (client component) | No server-fetched content — the whole page is client logic |
+| `/pass` | SSG (client component) | QR/ticket data is fetched client-side per user, never cached |
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+All per-user personalization (booking status, profile prefill, ticket data) happens **client-side after LIFF initializes**, via the API routes under `app/api/*`. This works regardless of how the surrounding page was rendered — see `lib/liff-provider.tsx` and `lib/use-booking-status.ts`.
 
-Note: This will impact Vite dev & build performances.
+## Setup
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.local.example .env.local
+# fill in NEXT_PUBLIC_LIFF_ID and LINE_LIFF_CHANNEL_ID from the LINE Developers Console
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the LIFF URL from inside LINE (or use the LIFF browser/simulator) to test `liff.login()`, profile prefill, etc. — most of the LIFF SDK won't behave meaningfully in a plain desktop browser tab.
+
+## Known stubs to replace before production
+
+- `lib/mock-db.ts` — in-memory store; swap for a real database.
+- `app/api/bookings/route.ts` — trusts `lineUserId` from the client body; wire in `/api/auth/verify` (LINE ID token verification) before trusting it.
+- `lib/event-data.ts` — returns hardcoded event content; replace with your CMS/API call.
+- `app/api/ticket/route.ts` — QR payload is plain JSON; sign it (e.g. JWT) so your scanner can verify authenticity, not just parse it.
+- `public/banner.jpg`, `public/speakers/*.jpg` — 1×1 placeholders, replace with real assets.
