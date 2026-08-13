@@ -505,14 +505,12 @@ export interface ApiEventAddressEventAddress
     event: Schema.Attribute.Relation<'oneToOne', 'api::event.event'> &
       Schema.Attribute.Required;
     landmark: Schema.Attribute.String;
-    latitude: Schema.Attribute.Decimal;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
       'api::event-address.event-address'
     > &
       Schema.Attribute.Private;
-    longitude: Schema.Attribute.Decimal;
     map_link: Schema.Attribute.String;
     pincode: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
