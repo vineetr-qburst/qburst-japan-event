@@ -28,6 +28,15 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewar
       headers: ['Content-Type', 'Authorization', 'Origin', 'Accept'],
     },
   },
+  {
+    name: 'global::rate-limit',
+    config: {
+      enabled: env.bool('RATE_LIMIT_ENABLED', true),
+      windowMs: env.int('RATE_LIMIT_WINDOW_MS', 60_000),
+      max: env.int('RATE_LIMIT_MAX', 100),
+      pathPrefix: env('RATE_LIMIT_PATH_PREFIX', '/api'),
+    },
+  },
   'strapi::poweredBy',
   'strapi::query',
   // `includeUnparsed` keeps the raw request body available (see

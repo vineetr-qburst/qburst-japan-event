@@ -36,12 +36,6 @@
     "landmark": {
       "type": "string"
     },
-    "latitude": {
-      "type": "decimal"
-    },
-    "longitude": {
-      "type": "decimal"
-    },
     "map_link": {
       "type": "string"
     }
