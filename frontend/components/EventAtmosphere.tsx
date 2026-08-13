@@ -52,15 +52,13 @@ export function EventAtmosphere() {
       </div>
 
       {/* Bottom-right glow */}
-      <div className="absolute left-[calc(50%+285px)] top-[1008px] flex h-[330px] w-[326px] -translate-x-1/2 items-center justify-center">
-        <div className="flex-none -scale-y-100 rotate-[-67deg]">
-          <div className="relative h-[246px] w-[254px]">
-            <img
-              src={glowEllipse5}
-              alt=""
-              className="absolute inset-[-73%_-71%] size-full max-w-none"
-            />
-          </div>
+      <div className="absolute right-0 top-[376px] flex h-[715px] w-[706px] items-center justify-center">
+        <div className="relative h-[532px] w-[549px] -rotate-[67deg] -scale-y-100">
+          <img
+            src={glowEllipse5}
+            alt=""
+            className="absolute inset-[-34%_-33%] max-w-none size-full"
+          />
         </div>
       </div>
     </div>
