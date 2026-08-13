@@ -1,7 +1,6 @@
 import { getEvent, DEFAULT_EVENT_ID } from "@/lib/event-data";
 import { HeaderTab } from "@/components/HeaderTab";
 import { EventAtmosphere } from "@/components/EventAtmosphere";
-import { EventDetailHeader } from "@/components/EventDetailHeader";
 import { AcceptInvitation } from "./AcceptInvitation";
 import { EventContent, EventInfoCard } from "./EventContent";
 import { EventComingSoon } from "./EventComingSoon";
@@ -14,9 +13,9 @@ export default async function EventPage() {
 
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-background text-foreground">
+      <EventAtmosphere />
 
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-md flex-col">
-        {/* <EventDetailHeader /> */}
         <HeaderTab />
 
         <div className="flex flex-1 flex-col gap-10 px-6 pb-36 pt-8">

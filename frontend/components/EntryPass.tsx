@@ -106,7 +106,7 @@ export function EntryPass({
               </div>
             ) : (
               // Figma radius 19.353 → nearest token rounded-2xl (16)
-              <div className="flex items-center justify-center rounded-2xl border border-white bg-white p-2">
+              <div className="flex items-center justify-center rounded-2xl bg-white p-2">
                 <QRCodeSVG
                   value={ticket.qrValue}
                   size={QR_CODE_SIZE}

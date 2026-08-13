@@ -170,7 +170,7 @@ export function TicketPass({
               </div>
             ) : (
               // Figma radius 15.865/19.353 → nearest token rounded-2xl (16) for both variants
-              <div className="flex items-center justify-center rounded-2xl border border-white bg-white p-2">
+              <div className="flex items-center justify-center rounded-2xl bg-white p-2">
                 <QRCodeSVG
                   value={ticket.qrValue}
                   size={qr.code}
