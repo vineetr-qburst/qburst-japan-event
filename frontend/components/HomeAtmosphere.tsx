@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { useBookingStatus } from "@/lib/use-booking-status";
 
 const gridUnion = "/home/grid-union.svg";
 const glowTop = "/home/glow-top.svg";
@@ -20,10 +21,15 @@ type SparkleProps = {
   className?: string;
   opacityTimes: number[];
   scaleTimes: number[];
+  animate: boolean;
 };
 
-function Sparkle({ className, opacityTimes, scaleTimes }: SparkleProps) {
+function Sparkle({ className, opacityTimes, scaleTimes, animate }: SparkleProps) {
   const reduceMotion = useReducedMotion();
+
+  if (!animate) {
+    return null;
+  }
 
   if (reduceMotion) {
     return (
@@ -74,6 +80,7 @@ type AxisLineProps = {
   ease: Array<"linear" | "easeInOut" | "easeOut">;
   /** Static layout rotation wrapper (compose separately from motion transform) */
   rotateClassName?: string;
+  animate: boolean;
 };
 
 function AxisLine({
@@ -84,8 +91,14 @@ function AxisLine({
   times,
   ease,
   rotateClassName,
+  animate,
 }: AxisLineProps) {
   const reduceMotion = useReducedMotion();
+
+  if (!animate) {
+    return null;
+  }
+
   const keyframes = times.length === 3 ? [from, 0, 0] : [from, from, 0, 0];
 
   const line = (
@@ -125,6 +138,11 @@ function AxisLine({
 }
 
 export function HomeAtmosphere() {
+  const { cacheReady, booked } = useBookingStatus();
+  // Wait for the cached status so an already-booked attendee never sees the
+  // constellation animation start and then cut out.
+  const animate = cacheReady && !booked;
+
   return (
     <div
       aria-hidden
@@ -159,6 +177,7 @@ export function HomeAtmosphere() {
         times={[0, 0.6028, 1]}
         ease={["easeInOut", "linear"]}
         rotateClassName="rotate-180"
+        animate={animate}
       />
       <AxisLine
         className="absolute left-[309px] top-[211px] h-0 w-5"
@@ -167,6 +186,7 @@ export function HomeAtmosphere() {
         from={200}
         times={[0, 0.532, 0.8829, 1]}
         ease={["linear", "easeOut", "linear"]}
+        animate={animate}
       />
       <AxisLine
         className="absolute left-[346px] top-[235px] flex h-5 w-0 items-center justify-center"
@@ -176,6 +196,7 @@ export function HomeAtmosphere() {
         times={[0, 0.2293, 0.8679, 1]}
         ease={["linear", "easeInOut", "linear"]}
         rotateClassName="-rotate-90"
+        animate={animate}
       />
       <AxisLine
         className="absolute left-[309px] top-[270px] flex h-0 w-6 items-center justify-center"
@@ -185,6 +206,7 @@ export function HomeAtmosphere() {
         times={[0, 0.0334, 0.7344, 1]}
         ease={["linear", "easeInOut", "linear"]}
         rotateClassName="rotate-180"
+        animate={animate}
       />
       <AxisLine
         className="absolute left-[346px] top-[277px] flex h-[18px] w-0 items-center justify-center"
@@ -194,6 +216,7 @@ export function HomeAtmosphere() {
         times={[0, 0.209, 0.5979, 1]}
         ease={["linear", "easeOut", "linear"]}
         rotateClassName="rotate-90"
+        animate={animate}
       />
       <AxisLine
         className="absolute left-[288px] top-[176px] flex h-[21px] w-0 items-center justify-center"
@@ -203,6 +226,7 @@ export function HomeAtmosphere() {
         times={[0, 0.0644, 0.4539, 1]}
         ease={["linear", "easeInOut", "linear"]}
         rotateClassName="-rotate-90"
+        animate={animate}
       />
       <AxisLine
         className="absolute left-[288px] top-[238px] flex h-8 w-0 items-center justify-center"
@@ -212,17 +236,20 @@ export function HomeAtmosphere() {
         times={[0, 0.6124, 1]}
         ease={["easeOut", "linear"]}
         rotateClassName="-scale-y-100 rotate-90"
+        animate={animate}
       />
 
       <Sparkle
         className="absolute left-[280px] top-[202px] size-4 overflow-hidden"
         opacityTimes={[0, 0.494, 0.6125, 1]}
         scaleTimes={[0, 0.494, 0.5532, 0.5979, 1]}
+        animate={animate}
       />
       <Sparkle
         className="absolute left-[338px] top-[261px] size-4 overflow-hidden"
         opacityTimes={[0, 0.5979, 0.7164, 1]}
         scaleTimes={[0, 0.5979, 0.6571, 0.7018, 1]}
+        animate={animate}
       />
 
       {/* Bottom red glow */}
