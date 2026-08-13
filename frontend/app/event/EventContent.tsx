@@ -49,7 +49,7 @@ export function EventContent({ agenda, speakers }: EventContentProps) {
       <div
         role="tablist"
         aria-label="Event sections"
-        className="flex h-10 w-full gap-0.5 rounded-full border border-white bg-white/5 p-0.5 backdrop-blur-2xl"
+        className="flex h-10 w-full gap-0.5 rounded-full border border-white/10 bg-white/5 p-0.5 backdrop-blur-2xl"
       >
         <button
           type="button"
@@ -208,7 +208,7 @@ export function EventInfoCard({
 
   // Figma height 101 / radius 10 → h-28 (112) / rounded-xl (12)
   const className =
-    "flex h-28 w-full flex-col items-start justify-between rounded-xl border border-white bg-white/5 p-3 backdrop-blur-2xl";
+    "flex gap-2 w-full flex-col items-start justify-between rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur-2xl";
 
   if (href) {
     return (

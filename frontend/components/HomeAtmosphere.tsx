@@ -226,7 +226,7 @@ export function HomeAtmosphere() {
       />
 
       {/* Bottom red glow */}
-      <div className="absolute left-[-173px] top-[376px] flex h-[715px] w-[706px] items-center justify-center">
+      <div className="absolute right-0 top-[376px] flex h-[715px] w-[706px] items-center justify-center">
         <div className="relative h-[532px] w-[549px] -rotate-[67deg] -scale-y-100">
           <img
             src={glowBottom}

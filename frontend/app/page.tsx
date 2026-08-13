@@ -71,7 +71,7 @@ export default async function HomePage() {
             infoCards={
               <>
                 {/* Info cards: Figma radius 10 → rounded-xl (12) */}
-                <div className="flex items-center rounded-xl border border-white/80 bg-white/5 p-3 backdrop-blur-2xl">
+                <div className="flex items-center rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur-2xl">
                   <div className="flex items-center gap-2.5">
                     <div className="flex items-center gap-1">
                       <Image
@@ -107,7 +107,7 @@ export default async function HomePage() {
                   </div>
                 </div>
 
-                <div className="flex items-center rounded-xl border border-white/80 bg-white/5 p-3 backdrop-blur-2xl">
+                <div className="flex items-center rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur-2xl">
                   <div className="flex items-center gap-2">
                     <Image
                       src={locationIcon}
