@@ -2,6 +2,16 @@ import { EventData, AgendaItem, Speaker } from "./types";
 
 export const DEFAULT_EVENT_ID = process.env.NEXT_PUBLIC_EVENT_ID ?? "";
 
+const formatEventTime = (dateString: string) => {
+  const date = new Date(dateString);
+  return date.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Tokyo",
+  });
+};
+
 const FALLBACK_EVENT: EventData = {
   id: DEFAULT_EVENT_ID,
   title: "Building the AI- Powered Connected Experience",
@@ -252,7 +262,7 @@ export async function getEvent(
         {
           label: "When",
           primary: dateFormattedStr,
-          secondary: "17:00 - 21:00 JST",
+          secondary: dateStr ? `${formatEventTime(dateStr)} JST` : undefined,
         },
         {
           label: "Where",

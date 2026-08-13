@@ -27,7 +27,7 @@ export default async function ViewPassPage() {
             eventTitle={event.title}
             venue={venue}
             timeLabel={when?.secondary ?? ""}
-            mapHref="https://www.google.com"
+            mapHref={where?.href}
           />
         </div>
 
