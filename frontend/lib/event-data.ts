@@ -153,7 +153,7 @@ export async function getEvent(
   try {
     const res = await fetch(
       `${apiBase}/api/events/${encodeURIComponent(eventId)}?${EVENT_POPULATE}`,
-      { cache: "no-store" },
+      { cache: "force-cache" },
     );
 
     if (!res.ok) {

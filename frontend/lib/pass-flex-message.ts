@@ -6,6 +6,8 @@
  * pill CTA, secondary #D6D6D6.
  */
 
+import type { Liff } from "@line/liff";
+
 const BACKGROUND = "#010101";
 const FOREGROUND = "#FFFFFF";
 const FOREGROUND_SECONDARY = "#D6D6D6";
@@ -13,11 +15,9 @@ const RIBBON = "#FF0025";
 const HAIRLINE = "#FFFFFF38";
 const MAP_LINK = "#0091F2";
 
-export type PassFlexMessage = {
-  type: "flex";
-  altText: string;
-  contents: Record<string, unknown>;
-};
+type LiffSendMessage = Parameters<Liff["sendMessages"]>[0][number];
+
+export type PassFlexMessage = Extract<LiffSendMessage, { type: "flex" }>;
 
 export type PassFlexContent = {
   eventTitle: string;
@@ -185,5 +185,5 @@ export function buildPassFlexMessage({
     type: "flex",
     altText: `Your entry pass for ${eventTitle}`,
     contents: bubble,
-  };
+  } as PassFlexMessage;
 }

@@ -15,10 +15,10 @@ type PassActionsProps = {
   mapHref?: string;
 };
 
-function getPassUri(liff: Liff): string {
+async function getPassUri(liff: Liff): Promise<string> {
   const passPage = `${window.location.origin}/pass`;
   try {
-    return liff.permanentLink.createUrlBy(passPage);
+    return await liff.permanentLink.createUrlBy(passPage);
   } catch {
     try {
       return liff.permanentLink.createUrl();
@@ -53,7 +53,7 @@ export function PassActions({
         timeLabel,
         bannerUrl,
         mapHref,
-        passUri: getPassUri(liff),
+        passUri: await getPassUri(liff),
       });
 
       await liff.sendMessages([message]);
