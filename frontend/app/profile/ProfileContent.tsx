@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLiff } from "@/lib/liff-provider";
+import { useAttendeeProfile } from "@/lib/use-attendee-profile";
 import { useBookingStatus } from "@/lib/use-booking-status";
 import { HeaderTab } from "@/components/HeaderTab";
 
@@ -24,10 +25,16 @@ function getInitial(name: string) {
 type ProfileRowProps = {
   label: string;
   value: string;
+  loading?: boolean;
   isLast?: boolean;
 };
 
-function ProfileRow({ label, value, isLast = false }: ProfileRowProps) {
+function ProfileRow({
+  label,
+  value,
+  loading = false,
+  isLast = false,
+}: ProfileRowProps) {
   return (
     <div
       className={`flex items-start justify-between gap-4 py-4${isLast ? "" : " border-b border-white/10"}`}
@@ -35,7 +42,14 @@ function ProfileRow({ label, value, isLast = false }: ProfileRowProps) {
       {/* Figma Grey/500 #737373 — no matching token (project grey-500 is translucent white) */}
       <dt className="text-xs font-normal leading-5 text-white/45">{label}</dt>
       <dd className="text-right text-sm font-medium leading-[22px] text-foreground-secondary">
-        {value || "—"}
+        {loading && !value ? (
+          <span
+            aria-hidden
+            className="block h-[22px] w-28 animate-pulse rounded-md bg-white/10"
+          />
+        ) : (
+          value || "—"
+        )}
       </dd>
     </div>
   );
@@ -46,11 +60,12 @@ export function ProfileContent({
   dateLabel,
   timeLabel,
 }: ProfileContentProps) {
-  const { profile, attendee } = useLiff();
+  const { profile } = useLiff();
+  const { attendee, loading, error } = useAttendeeProfile();
   const { booked } = useBookingStatus();
 
   const displayName = attendee?.name || profile?.displayName || "Guest";
-
+  console.log('attendee', attendee, profile);
   return (
     <>
       <HeaderTab />
@@ -184,13 +199,36 @@ export function ProfileContent({
             Profile
           </h2>
 
-          <dl className="flex flex-col">
-            <ProfileRow label="Name" value={displayName} />
-            <ProfileRow label="Title" value={attendee?.profession ?? ""} />
-            <ProfileRow label="Company" value={attendee?.company ?? ""} />
-            <ProfileRow label="Phone" value={attendee?.phone ?? ""} />
-            <ProfileRow label="Email" value={attendee?.email ?? ""} isLast />
+          <dl className="flex flex-col" aria-busy={loading}>
+            <ProfileRow label="Name" value={displayName} loading={loading} />
+            <ProfileRow
+              label="Title"
+              value={attendee?.profession ?? ""}
+              loading={loading}
+            />
+            <ProfileRow
+              label="Company"
+              value={attendee?.company ?? ""}
+              loading={loading}
+            />
+            <ProfileRow
+              label="Phone"
+              value={attendee?.phone ?? ""}
+              loading={loading}
+            />
+            <ProfileRow
+              label="Email"
+              value={attendee?.email ?? ""}
+              loading={loading}
+              isLast
+            />
           </dl>
+
+          {error && (
+            <p role="status" className="text-xs leading-5 text-white/45">
+              Couldn&apos;t refresh your profile. Showing the details we have.
+            </p>
+          )}
         </section>
       </div>
     </>
