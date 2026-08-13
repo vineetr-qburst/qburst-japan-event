@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { Liff } from "@line/liff";
 import { LiffProfile } from "./types";
+import { API_BASE } from "./api-base";
 
 export interface AttendeeProfile {
   documentId?: string;
@@ -26,6 +27,7 @@ interface LiffContextValue {
   idToken: string | null;
   sessionToken: string | null;
   attendee: AttendeeProfile | null;
+  bookedFromCache: boolean | null;
   error: string | null;
   login: () => void;
 }
@@ -37,9 +39,24 @@ const LiffContext = createContext<LiffContextValue>({
   idToken: null,
   sessionToken: null,
   attendee: null,
+  bookedFromCache: null,
   error: null,
   login: () => {},
 });
+
+let liffInitPromise: Promise<Liff> | null = null;
+
+async function initLiff(liffId: string): Promise<Liff> {
+  const liffModule = (await import("@line/liff")).default;
+  if (!liffInitPromise) {
+    liffInitPromise = liffModule.init({ liffId }).then(() => liffModule);
+  }
+  return liffInitPromise;
+}
+
+function readBookedFromCache() {
+  return localStorage.getItem("booking_status") === "true";
+}
 
 export function LiffProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -48,6 +65,7 @@ export function LiffProvider({ children }: { children: ReactNode }) {
   const [idToken, setIdToken] = useState<string | null>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [attendee, setAttendee] = useState<AttendeeProfile | null>(null);
+  const [bookedFromCache, setBookedFromCache] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [liffInstance, setLiffInstance] = useState<Liff | null>(null);
 
@@ -56,7 +74,6 @@ export function LiffProvider({ children }: { children: ReactNode }) {
 
     async function init() {
       try {
-        const liffModule = (await import("@line/liff")).default;
         const liffId = process.env.NEXT_PUBLIC_LIFF_ID;
 
         if (!liffId) {
@@ -65,9 +82,10 @@ export function LiffProvider({ children }: { children: ReactNode }) {
           );
         }
 
-        await liffModule.init({ liffId });
+        const liffModule = await initLiff(liffId);
         if (cancelled) return;
 
+        setBookedFromCache(readBookedFromCache());
         setLiffInstance(liffModule);
 
         const isLoggedIn = liffModule.isLoggedIn();
@@ -84,10 +102,9 @@ export function LiffProvider({ children }: { children: ReactNode }) {
           const rawIdToken = liffModule.getIDToken();
           setIdToken(rawIdToken);
 
-          const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "";
-          if (rawIdToken && apiBase) {
+          if (rawIdToken) {
             try {
-              const res = await fetch(`${apiBase}/api/auth/line-login`, {
+              const res = await fetch(`${API_BASE}/api/auth/line-login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ idToken: rawIdToken }),
@@ -101,6 +118,12 @@ export function LiffProvider({ children }: { children: ReactNode }) {
                     localStorage.setItem("strapi_attendee_jwt", data.token);
                   }
                 }
+              } else {
+                console.warn(
+                  "Strapi LINE login failed:",
+                  res.status,
+                  await res.text(),
+                );
               }
             } catch (e) {
               console.warn("Strapi LINE login token exchange error:", e);
@@ -111,8 +134,9 @@ export function LiffProvider({ children }: { children: ReactNode }) {
         setReady(true);
       } catch (err) {
         if (!cancelled) {
+          setBookedFromCache(readBookedFromCache());
           setError(err instanceof Error ? err.message : "LIFF init failed");
-          setReady(true); // still "ready" so the UI can fall back gracefully
+          setReady(true);
         }
       }
     }
@@ -136,6 +160,7 @@ export function LiffProvider({ children }: { children: ReactNode }) {
         idToken,
         sessionToken,
         attendee,
+        bookedFromCache,
         error,
         login,
       }}

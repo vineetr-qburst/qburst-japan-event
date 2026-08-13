@@ -7,7 +7,7 @@ export default {
   routes: [
     {
       method: 'GET',
-      path: '/events/:eventDocumentId/rsvp',
+      path: '/events/:eventDocumentId/booking',
       handler: 'user-event.getRsvp',
       config: {
         // Only the attendee themselves may read their own RSVP status.
@@ -16,7 +16,7 @@ export default {
     },
     {
       method: 'POST',
-      path: '/events/:eventDocumentId/rsvp',
+      path: '/events/:eventDocumentId/booking',
       handler: 'user-event.rsvp',
       config: {
         // Only attendees authenticated via LINE Login may RSVP.
