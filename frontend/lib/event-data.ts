@@ -106,20 +106,28 @@ const FALLBACK_EVENT: EventData = {
  * Fetches event details from the Strapi CMS backend API.
  * Falls back gracefully to static defaults if the backend API is unreachable.
  */
-export async function getEvent(eventId: string = DEFAULT_EVENT_ID): Promise<EventData> {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || process.env.STRAPI_URL || "";
+export async function getEvent(
+  eventId: string = DEFAULT_EVENT_ID,
+): Promise<EventData> {
+  const apiBase =
+    process.env.NEXT_PUBLIC_API_URL || process.env.STRAPI_URL || "";
 
   if (!apiBase) {
     return FALLBACK_EVENT;
   }
 
   try {
-    const res = await fetch(`${apiBase}/api/events/${encodeURIComponent(eventId)}/details`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(
+      `${apiBase}/api/events/${encodeURIComponent(eventId)}/details`,
+      {
+        next: { revalidate: 60 },
+      },
+    );
 
     if (!res.ok) {
-      console.warn(`Strapi event fetch returned ${res.status}, using fallback event.`);
+      console.warn(
+        `Strapi event fetch returned ${res.status}, using fallback event.`,
+      );
       return FALLBACK_EVENT;
     }
 
@@ -145,56 +153,69 @@ export async function getEvent(eventId: string = DEFAULT_EVENT_ID): Promise<Even
       : FALLBACK_EVENT.venue;
 
     const agendaItems: AgendaItem[] = Array.isArray(data.event_agenda)
-      ? data.event_agenda.map((item: {
-          documentId?: string;
-          id?: string | number;
-          start_time?: string;
-          duration_minutes?: number;
-          tag?: string;
-          title?: string;
-          description?: string;
-        }) => ({
-          id: item.documentId || String(item.id),
-          time: item.start_time ? item.start_time.slice(0, 5) : "17:00",
-          duration: item.duration_minutes ? `${item.duration_minutes} min` : undefined,
-          tag: item.tag || undefined,
-          title: item.title || "Session",
-          description: item.description || undefined,
-        }))
+      ? data.event_agenda.map(
+          (item: {
+            documentId?: string;
+            id?: string | number;
+            start_time?: string;
+            duration_minutes?: number;
+            tag?: string;
+            title?: string;
+            description?: string;
+          }) => ({
+            id: item.documentId || String(item.id),
+            time: item.start_time ? item.start_time.slice(0, 5) : "17:00",
+            duration: item.duration_minutes
+              ? `${item.duration_minutes} min`
+              : undefined,
+            tag: item.tag || undefined,
+            title: item.title || "Session",
+            description: item.description || undefined,
+          }),
+        )
       : FALLBACK_EVENT.agenda;
 
     const speakerItems: Speaker[] = Array.isArray(data.event_speakers)
-      ? data.event_speakers.map((es: {
-          speaker?: {
-            documentId?: string;
-            id?: string | number;
-            name?: string;
-            description?: string;
-            company?: string;
-            image?: { url?: string };
-          };
-          speaker_type?: { name?: string };
-        }) => {
-          const spk = es.speaker || {};
-          const name = spk.name || "Speaker TBC";
-          const title = spk.description || (spk.company ? `${spk.company} • ${es.speaker_type?.name || "Session"}` : "Session Lead");
+      ? data.event_speakers.map(
+          (es: {
+            speaker?: {
+              documentId?: string;
+              id?: string | number;
+              name?: string;
+              description?: string;
+              company?: string;
+              image?: { url?: string };
+            };
+            speaker_type?: { name?: string };
+          }) => {
+            const spk = es.speaker || {};
+            const name = spk.name || "Speaker TBC";
+            const title =
+              spk.description ||
+              (spk.company
+                ? `${spk.company} • ${es.speaker_type?.name || "Session"}`
+                : "Session Lead");
 
-          let avatar: Speaker["avatar"] = { kind: "initials", text: name.charAt(0) || "S" };
-          if (spk.image?.url) {
-            avatar = { kind: "image", src: spk.image.url };
-          } else if (spk.company?.toLowerCase().includes("ly")) {
-            avatar = { kind: "image", src: "/event/ly-favicon.png" };
-          } else if (spk.company?.toLowerCase().includes("qburst")) {
-            avatar = { kind: "image", src: "/event/qburst-favicon.png" };
-          }
+            let avatar: Speaker["avatar"] = {
+              kind: "initials",
+              text: name.charAt(0) || "S",
+            };
+            if (spk.image?.url) {
+              avatar = { kind: "image", src: spk.image.url };
+            } else if (spk.company?.toLowerCase().includes("ly")) {
+              avatar = { kind: "image", src: "/event/ly-favicon.png" };
+            } else if (spk.company?.toLowerCase().includes("qburst")) {
+              avatar = { kind: "image", src: "/event/qburst-favicon.png" };
+            }
 
-          return {
-            id: spk.documentId || String(spk.id || Math.random()),
-            name,
-            title,
-            avatar,
-          };
-        })
+            return {
+              id: spk.documentId || String(spk.id || Math.random()),
+              name,
+              title,
+              avatar,
+            };
+          },
+        )
       : FALLBACK_EVENT.speakers;
 
     return {
@@ -214,7 +235,9 @@ export async function getEvent(eventId: string = DEFAULT_EVENT_ID): Promise<Even
           label: "Where",
           primary: addr?.address_1 || "Kioicho, Chiyoda-ku",
           secondary: addr?.address_2 || "Tokyo · Floor31",
-          href: addr?.map_link || "https://maps.google.com/?q=Kioicho+Chiyoda-ku+Tokyo",
+          href:
+            addr?.map_link ||
+            "https://maps.google.com/?q=Kioicho+Chiyoda-ku+Tokyo",
         },
         {
           label: "Room",
