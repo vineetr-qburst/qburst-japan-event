@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useLiff } from "@/lib/liff-provider";
 import { TicketPass } from "@/components/TicketPass";
 import { DEFAULT_EVENT_ID } from "@/lib/event-data";
+import { API_BASE } from "@/lib/api-base";
+import { useSeats } from "@/lib/use-seats";
 
 const backIcon = "/confirm/icon-back.svg";
 const FORM_ID = "confirm-seat-form";
@@ -65,6 +67,7 @@ export function ConfirmContent({
 }: ConfirmContentProps) {
   const { ready, loggedIn, profile, sessionToken, attendee } = useLiff();
   const router = useRouter();
+  const { seats, soldOut } = useSeats();
 
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -90,9 +93,8 @@ export function ConfirmContent({
     e.preventDefault();
     setError(null);
 
-    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "";
-    if (!apiBase) {
-      setError("Backend URL not configured (NEXT_PUBLIC_API_URL).");
+    if (soldOut) {
+      setError("This event is fully booked.");
       return;
     }
 
@@ -105,7 +107,7 @@ export function ConfirmContent({
     setSubmitting(true);
     try {
       // 1. Update attendee profile in Strapi
-      await fetch(`${apiBase}/api/me`, {
+      await fetch(`${API_BASE}/api/me`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -120,7 +122,7 @@ export function ConfirmContent({
       });
 
       // 2. Submit RSVP in Strapi
-      const rsvpRes = await fetch(`${apiBase}/api/events/${encodeURIComponent(DEFAULT_EVENT_ID)}/rsvp`, {
+      const rsvpRes = await fetch(`${API_BASE}/api/events/${encodeURIComponent(DEFAULT_EVENT_ID)}/booking`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -239,11 +241,16 @@ export function ConfirmContent({
         <button
           type="submit"
           form={FORM_ID}
-          disabled={submitting}
+          disabled={submitting || soldOut}
           className="relative flex h-12 w-full items-center justify-center rounded-full border border-white/30 bg-white text-base font-medium leading-relaxed text-background transition disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {submitting ? "Confirming…" : "Confirm"}
+          {soldOut ? "Fully booked" : submitting ? "Confirming…" : "Confirm"}
         </button>
+        {seats?.seats_remaining != null && seats.seats_total != null && (
+          <p className="mt-3 text-center text-xs font-light tracking-wide text-foreground">
+            {seats.seats_remaining} of {seats.seats_total} seats left
+          </p>
+        )}
       </div>
     </>
   );
