@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useLiff } from "@/lib/liff-provider";
 import { useBookingStatus } from "@/lib/use-booking-status";
+import { useSeats } from "@/lib/use-seats";
 
 type HomeActionsProps = {
   /** When provided, "View Pass" triggers this instead of navigating to /pass. */
@@ -10,19 +10,17 @@ type HomeActionsProps = {
 };
 
 export function HomeActions({ onViewPass }: HomeActionsProps = {}) {
-  const { ready } = useLiff();
-  const { loading, booked } = useBookingStatus();
+  const { cacheReady, booked } = useBookingStatus();
+  const { seats, soldOut } = useSeats();
 
-  if (!ready || loading) {
+  if (!cacheReady) {
     return (
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-md -translate-x-1/2 border-t border-white/5 bg-black/25 px-6 py-4 backdrop-blur-3xl">
-        <div className="h-12 w-full animate-pulse rounded-full bg-white/20" />
+        <div className="h-12" />
       </div>
     );
   }
 
-  // Already registered: swap the "Open Invitation" CTA for quick links to
-  // the agenda and the entry pass (Figma node 5101:11718).
   if (booked) {
     return (
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-md -translate-x-1/2 border-t border-white/5 bg-black/25 px-6 py-4 backdrop-blur-3xl">
@@ -57,14 +55,22 @@ export function HomeActions({ onViewPass }: HomeActionsProps = {}) {
   return (
     <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-md -translate-x-1/2 border-t border-white/5 bg-black/25 px-6 py-4 backdrop-blur-3xl">
       <div className="flex flex-col items-center gap-4">
-        <Link
-          href="/event"
-          className="relative flex h-12 w-full items-center justify-center rounded-full border border-white/30 bg-white text-base font-medium text-background"
-        >
-          Open Invitation
-        </Link>
+        {soldOut ? (
+          <span className="relative flex h-12 w-full items-center justify-center rounded-full border border-white/30 bg-white/20 text-base font-medium text-foreground">
+            Fully booked
+          </span>
+        ) : (
+          <Link
+            href="/event"
+            className="relative flex h-12 w-full items-center justify-center rounded-full border border-white/30 bg-white text-base font-medium text-background"
+          >
+            Open Invitation
+          </Link>
+        )}
         <p className="text-center text-xs font-light tracking-wide text-foreground">
-          Seat 032 of 60 · Invite-only
+          {seats?.seats_remaining != null && seats.seats_total != null
+            ? `${seats.seats_remaining} of ${seats.seats_total} seats left · Invite-only`
+            : "Invite-only"}
         </p>
       </div>
     </div>

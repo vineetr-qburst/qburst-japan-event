@@ -24,7 +24,14 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewar
       // Comma-separated allow-list, e.g.
       // CORS_ORIGINS=http://localhost:5173,https://your-liff-domain.example.com
       // Falls back to the local LIFF dev server if unset.
-      origin: env.array('CORS_ORIGINS', ['http://localhost:5173']),
+      origin: [
+        ...new Set([
+          ...env.array('CORS_ORIGINS', []),
+          'http://localhost:3000',
+          'http://localhost:5173',
+          'http://localhost:5174',
+        ]),
+      ],
       headers: ['Content-Type', 'Authorization', 'Origin', 'Accept'],
     },
   },

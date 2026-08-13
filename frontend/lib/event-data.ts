@@ -1,6 +1,6 @@
 import { EventData, AgendaItem, Speaker } from "./types";
 
-export const DEFAULT_EVENT_ID = "qburst-summit-2026";
+export const DEFAULT_EVENT_ID = process.env.NEXT_PUBLIC_EVENT_ID ?? "";
 
 const FALLBACK_EVENT: EventData = {
   id: DEFAULT_EVENT_ID,
@@ -102,26 +102,48 @@ const FALLBACK_EVENT: EventData = {
   ],
 };
 
+const EVENT_POPULATE = [
+  "populate[banner_image]=true",
+  "populate[event_address]=true",
+  "populate[event_agenda]=true",
+  "populate[event_speakers][populate][speaker][populate][0]=image",
+  "populate[event_speakers][populate][speaker_type]=true",
+].join("&");
+
+function publicMediaUrl(url: string | undefined, publicBase: string): string | undefined {
+  if (!url) return undefined;
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  const path = url.startsWith("/") ? url : `/${url}`;
+  return `${publicBase}${path}`;
+}
+
 /**
- * Fetches event details from the Strapi CMS backend API.
- * Falls back gracefully to static defaults if the backend API is unreachable.
+ * Fetches one event by NEXT_PUBLIC_EVENT_ID (Strapi documentId).
  */
 export async function getEvent(
   eventId: string = DEFAULT_EVENT_ID,
 ): Promise<EventData> {
-  const apiBase =
-    process.env.NEXT_PUBLIC_API_URL || process.env.STRAPI_URL || "";
+  const apiBase = (
+    process.env.STRAPI_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    ""
+  ).replace(/\/$/, "");
+  const publicBase = (process.env.NEXT_PUBLIC_API_URL || apiBase).replace(
+    /\/$/,
+    "",
+  );
 
-  if (!apiBase) {
+  if (!apiBase || !eventId) {
+    if (!eventId) {
+      console.warn("NEXT_PUBLIC_EVENT_ID is not set; using fallback event.");
+    }
     return FALLBACK_EVENT;
   }
 
   try {
     const res = await fetch(
-      `${apiBase}/api/events/${encodeURIComponent(eventId)}/details`,
-      {
-        next: { revalidate: 60 },
-      },
+      `${apiBase}/api/events/${encodeURIComponent(eventId)}?${EVENT_POPULATE}`,
+      { cache: "no-store" },
     );
 
     if (!res.ok) {
@@ -200,8 +222,9 @@ export async function getEvent(
               kind: "initials",
               text: name.charAt(0) || "S",
             };
-            if (spk.image?.url) {
-              avatar = { kind: "image", src: spk.image.url };
+            const imageUrl = publicMediaUrl(spk.image?.url, publicBase);
+            if (imageUrl) {
+              avatar = { kind: "image", src: imageUrl };
             } else if (spk.company?.toLowerCase().includes("ly")) {
               avatar = { kind: "image", src: "/event/ly-favicon.png" };
             } else if (spk.company?.toLowerCase().includes("qburst")) {
@@ -224,7 +247,7 @@ export async function getEvent(
       description: data.description || FALLBACK_EVENT.description,
       date: dateStr,
       venue: venueStr,
-      bannerUrl: data.banner_image?.url || FALLBACK_EVENT.bannerUrl,
+      bannerUrl: publicMediaUrl(data.banner_image?.url, publicBase) || FALLBACK_EVENT.bannerUrl,
       infoCards: [
         {
           label: "When",

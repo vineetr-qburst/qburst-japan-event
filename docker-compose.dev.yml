@@ -53,11 +53,15 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3001:3000"
+    env_file:
+      - ./frontend/.env
     environment:
-      - NEXT_PUBLIC_LIFF_ID=your-liff-id-here
-      - NEXT_PUBLIC_API_URL=http://localhost:1337
+      # Server-side getEvent inside this container must use the Docker
+      # service name. Browser calls still use NEXT_PUBLIC_API_URL from .env.
+      - STRAPI_URL=http://strapi:1337
     depends_on:
       - strapi
+    command: sh -c "npm install && npm run dev"
     networks:
       - liff-network
     volumes:

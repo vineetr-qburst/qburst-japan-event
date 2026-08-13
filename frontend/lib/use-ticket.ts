@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLiff } from "./liff-provider";
 import { DEFAULT_EVENT_ID } from "./event-data";
+import { API_BASE } from "./api-base";
 
 export type Ticket = {
   qrValue: string;
@@ -15,8 +16,6 @@ interface TicketStatus {
   ticket: Ticket | null;
   error: string | null;
 }
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 /** Fetches the logged-in LINE user's booking QR for the entry/home pass cards from Strapi backend. */
 export function useTicket(eventId: string = DEFAULT_EVENT_ID): TicketStatus {
@@ -32,12 +31,6 @@ export function useTicket(eventId: string = DEFAULT_EVENT_ID): TicketStatus {
       setError("Log in with LINE to view your pass.");
       return;
     }
-    if (!API_BASE) {
-      setLoading(false);
-      setError("Backend URL not configured (NEXT_PUBLIC_API_URL).");
-      return;
-    }
-
     const jwt = sessionToken || (typeof window !== "undefined" ? localStorage.getItem("strapi_attendee_jwt") : null);
     if (!jwt) {
       setLoading(false);
@@ -47,7 +40,7 @@ export function useTicket(eventId: string = DEFAULT_EVENT_ID): TicketStatus {
 
     let cancelled = false;
 
-    fetch(`${API_BASE}/api/events/${encodeURIComponent(eventId)}/rsvp`, {
+    fetch(`${API_BASE}/api/events/${encodeURIComponent(eventId)}/booking`, {
       cache: "no-store",
       headers: {
         Authorization: `Bearer ${jwt}`,
