@@ -2,6 +2,10 @@
 
 @import "tailwindcss";
 
+/* Tailwind v4 does not auto-discover a JS config; without this the brand
+   colors below (blue-1000, grey-500) generate no utilities at all. */
+@config "../tailwind.config.cjs";
+
 :root {
   /* Theme colors (requested) */
   --background: #010101;
