@@ -2,13 +2,41 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import type { Liff } from "@line/liff";
 import { useLiff } from "@/lib/liff-provider";
+import { buildPassFlexMessage } from "@/lib/pass-flex-message";
 
 type PassActionsProps = {
-  shareText: string;
+  eventTitle: string;
+  venue: string;
+  dateLabel?: string;
+  timeLabel?: string;
+  bannerUrl?: string;
+  mapHref?: string;
 };
 
-export function PassActions({ shareText }: PassActionsProps) {
+function getPassUri(liff: Liff): string {
+  const passPage = `${window.location.origin}/pass`;
+  try {
+    return liff.permanentLink.createUrlBy(passPage);
+  } catch {
+    try {
+      return liff.permanentLink.createUrl();
+    } catch {
+      const liffId = liff.id ?? process.env.NEXT_PUBLIC_LIFF_ID;
+      return liffId ? `https://liff.line.me/${liffId}/pass` : passPage;
+    }
+  }
+}
+
+export function PassActions({
+  eventTitle,
+  venue,
+  dateLabel,
+  timeLabel,
+  bannerUrl,
+  mapHref,
+}: PassActionsProps) {
   const { ready, loggedIn } = useLiff();
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -18,11 +46,17 @@ export function PassActions({ shareText }: PassActionsProps) {
     setSending(true);
     try {
       const liff = (await import("@line/liff")).default;
-      if (liff.isApiAvailable("shareTargetPicker")) {
-        await liff.shareTargetPicker([{ type: "text", text: shareText }]);
-      } else {
-        throw new Error("Sharing isn't available in this browser.");
-      }
+      const message = buildPassFlexMessage({
+        eventTitle,
+        venue,
+        dateLabel,
+        timeLabel,
+        bannerUrl,
+        mapHref,
+        passUri: getPassUri(liff),
+      });
+
+      await liff.sendMessages([message]);
     } catch (err) {
       setStatus(
         err instanceof Error ? err.message : "Couldn't send the pass. Try again.",
