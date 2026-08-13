@@ -33,7 +33,12 @@ export default async function ViewPassPage() {
 
         <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-md -translate-x-1/2 border-t border-white/5 bg-black/25 px-6 pb-6 pt-4 backdrop-blur-3xl">
           <PassActions
-            shareText={`My entry pass for ${event.title} — see you there! ${venue}, ${when?.primary ?? ""} ${when?.secondary ?? ""}`}
+            eventTitle={event.title}
+            venue={venue}
+            dateLabel={when?.primary}
+            timeLabel={when?.secondary}
+            bannerUrl={event.bannerUrl}
+            mapHref={where?.href}
           />
         </div>
       </div>
