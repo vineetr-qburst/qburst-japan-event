@@ -92,9 +92,15 @@ export function ConfirmContent({
       return;
     }
 
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "";
+    if (!apiBase) {
+      setError("Backend URL not configured — cannot submit booking (NEXT_PUBLIC_API_URL).");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const res = await fetch("/api/bookings", {
+      const res = await fetch(`${apiBase}/bookings`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

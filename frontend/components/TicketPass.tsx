@@ -80,9 +80,16 @@ export function TicketPass({
       return;
     }
 
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "";
+    if (!apiBase) {
+      setLoading(false);
+      setError("Backend URL not configured (NEXT_PUBLIC_API_URL).");
+      return;
+    }
+
     let cancelled = false;
 
-    fetch(`/api/ticket?userId=${encodeURIComponent(profile.userId)}`, {
+    fetch(`${apiBase}/ticket?userId=${encodeURIComponent(profile.userId)}`, {
       cache: "no-store",
     })
       .then(async (res) => {
@@ -106,7 +113,7 @@ export function TicketPass({
 
   return (
     <div
-      className={`relative mx-auto ${isEntry ? "w-[332px]" : "w-[354px]"}`}
+      className={`relative w-full`}
       data-testid="ticket-pass"
     >
       {/* Figma "Rectangle 5" — glass card shape, kept as an image since the blurred backdrop + gradient border aren't reproducible with Tailwind alone */}

@@ -11,6 +11,11 @@ interface BookingStatus {
   refetch: () => void;
 }
 
+// Base URL of the NestJS / Strapi backend.
+// Set NEXT_PUBLIC_API_URL in .env.local for local dev (e.g. http://localhost:3001)
+// and in your hosting environment for production.
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
+
 export function useBookingStatus(): BookingStatus {
   const { ready, profile } = useLiff();
   const [loading, setLoading] = useState(true);
@@ -22,10 +27,19 @@ export function useBookingStatus(): BookingStatus {
       setLoading(false);
       return;
     }
+    if (!API_BASE) {
+      // Backend URL not configured — degrade gracefully in static preview.
+      console.warn(
+        "NEXT_PUBLIC_API_URL is not set; booking status unavailable.",
+      );
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch(
-        `/api/booking-status?userId=${encodeURIComponent(profile.userId)}`,
+        `${API_BASE}/booking-status?userId=${encodeURIComponent(profile.userId)}`,
         { cache: "no-store" },
       );
       const data = await res.json();
