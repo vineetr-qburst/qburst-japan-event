@@ -4,18 +4,14 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useLiff } from "@/lib/liff-provider";
 
+import { useTicket } from "@/lib/use-ticket";
+
 const ticketCard = "/pass/ticket-card.svg";
 const entryPassTag = "/pass/entry-pass-tag.svg";
 const glowEllipse7 = "/pass/glow-ellipse-7.svg";
 const qrLogoBadge = "/pass/qr-logo-badge.svg";
 const dividerIcon = "/home/divider.svg";
 const externalLinkIcon = "/event/external-link.svg";
-
-type Ticket = {
-  qrValue: string;
-  seat: string;
-  name: string;
-};
 
 export type TicketPassVariant = "entry" | "home";
 
@@ -63,53 +59,10 @@ export function TicketPass({
   dateLabel,
   mapHref,
 }: TicketPassProps) {
-  const { ready, profile } = useLiff();
-  const [ticket, setTicket] = useState<Ticket | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { loading, ticket, error } = useTicket();
 
   const isEntry = variant === "entry";
-  console.log("isEntry", isEntry);
   const qr = QR_LAYOUT[variant];
-
-  useEffect(() => {
-    if (!ready) return;
-    if (!profile?.userId) {
-      setLoading(false);
-      setError("Log in with LINE to view your pass.");
-      return;
-    }
-
-    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "";
-    if (!apiBase) {
-      setLoading(false);
-      setError("Backend URL not configured (NEXT_PUBLIC_API_URL).");
-      return;
-    }
-
-    let cancelled = false;
-
-    fetch(`${apiBase}/ticket?userId=${encodeURIComponent(profile.userId)}`, {
-      cache: "no-store",
-    })
-      .then(async (res) => {
-        if (!res.ok) throw new Error("No booking found for this account.");
-        return res.json();
-      })
-      .then((data) => {
-        if (!cancelled) setTicket(data);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Something went wrong");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [ready, profile?.userId]);
 
   return (
     <div

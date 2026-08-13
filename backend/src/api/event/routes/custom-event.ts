@@ -15,6 +15,6 @@ export default {
         // no personal data.
         auth: false,
       },
-    },
+    }
   ],
 };

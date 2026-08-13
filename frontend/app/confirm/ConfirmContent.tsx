@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLiff } from "@/lib/liff-provider";
 import { TicketPass } from "@/components/TicketPass";
+import { DEFAULT_EVENT_ID } from "@/lib/event-data";
 
 const backIcon = "/confirm/icon-back.svg";
-
 const FORM_ID = "confirm-seat-form";
 
 type FormFieldProps = {
@@ -34,7 +34,6 @@ function FormField({
         className="text-xs font-normal leading-5 text-white/45"
       >
         {label}
-        {/* Figma asterisk #D62828 — no matching token, nearest accent is red-500 */}
         {required && <span className="text-red-500"> *</span>}
       </label>
       <input
@@ -43,7 +42,6 @@ function FormField({
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        // Figma bg #131313 / blur 37px / radius 10 → white/[0.08] overlay, backdrop-blur-2xl, rounded-xl
         className="w-full rounded-xl bg-white/[0.08] px-4 py-3.5 text-sm font-normal leading-relaxed text-foreground-secondary outline-none backdrop-blur-2xl placeholder:text-white/30"
       />
     </div>
@@ -65,7 +63,7 @@ export function ConfirmContent({
   timeLabel,
   mapHref,
 }: ConfirmContentProps) {
-  const { ready, loggedIn, profile } = useLiff();
+  const { ready, loggedIn, profile, sessionToken, attendee } = useLiff();
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -76,45 +74,76 @@ export function ConfirmContent({
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
 
-  // Prefill from the LINE profile once LIFF is ready and the user is logged in.
+  // Prefill from Strapi attendee profile or LINE profile
   useEffect(() => {
-    if (ready && loggedIn && profile) {
-      setName((prev) => prev || profile.displayName);
+    if (ready) {
+      if (attendee?.name) setName(attendee.name);
+      else if (profile?.displayName) setName(profile.displayName);
+
+      if (attendee?.company) setCompany(attendee.company);
+      if (attendee?.profession) setTitle(attendee.profession);
+      if (attendee?.email) setEmail(attendee.email);
     }
-  }, [ready, loggedIn, profile]);
+  }, [ready, loggedIn, profile, attendee]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    if (!profile?.userId) {
-      setError("Please log in with LINE to confirm your seat.");
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "";
+    if (!apiBase) {
+      setError("Backend URL not configured (NEXT_PUBLIC_API_URL).");
       return;
     }
 
-    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "";
-    if (!apiBase) {
-      setError("Backend URL not configured — cannot submit booking (NEXT_PUBLIC_API_URL).");
+    const jwt = sessionToken || (typeof window !== "undefined" ? localStorage.getItem("strapi_attendee_jwt") : null);
+    if (!jwt) {
+      setError("Please log in with LINE to confirm your seat.");
       return;
     }
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${apiBase}/bookings`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      // 1. Update attendee profile in Strapi
+      await fetch(`${apiBase}/api/me`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${jwt}`,
+        },
         body: JSON.stringify({
-          lineUserId: profile.userId,
           name,
-          email,
           company,
-          title,
+          profession: title,
+          email,
         }),
       });
 
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "Something went wrong");
+      // 2. Submit RSVP in Strapi
+      const rsvpRes = await fetch(`${apiBase}/api/events/${encodeURIComponent(DEFAULT_EVENT_ID)}/rsvp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${jwt}`,
+        },
+        body: JSON.stringify({
+          response: "yes",
+        }),
+      });
+
+      const payload = await rsvpRes.json().catch(() => ({}));
+      if (!rsvpRes.ok) {
+        throw new Error(payload.error?.message || payload.error || "Failed to confirm RSVP");
+      }
+
+      if (typeof window !== "undefined") {
+        if (profile?.userId) {
+          localStorage.setItem("liff_id", profile.userId);
+        }
+        localStorage.setItem("booking_status", "true");
+        if (payload?.data) {
+          localStorage.setItem("booking_data", JSON.stringify(payload.data));
+        }
       }
 
       setConfirmed(true);
@@ -125,8 +154,6 @@ export function ConfirmContent({
     }
   }
 
-  // Figma node 5142:18116 — once the seat is confirmed, swap the form for
-  // the "Entry Pass" ticket instead of routing away immediately.
   if (confirmed) {
     return (
       <>
