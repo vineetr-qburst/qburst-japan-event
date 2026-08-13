@@ -55,8 +55,7 @@ services:
       - "3000:3000"
     environment:
       - NEXT_PUBLIC_LIFF_ID=your-liff-id-here
-      - NEXT_LIFF_CHANNEL_ID=your-liff-channel-id-here
-      - NEXT_STRAPI_URL=http://localhost:1337
+      - NEXT_PUBLIC_API_URL=http://localhost:1337
     depends_on:
       - strapi
     networks:

@@ -47,22 +47,16 @@ function Sparkle({ className, opacityTimes, scaleTimes }: SparkleProps) {
           duration: TIMELINE_DURATION,
           times: opacityTimes,
           ease: ["linear", springEase, "linear"],
-          repeat: Infinity,
-          repeatType: "reverse",
         },
         scaleX: {
           duration: TIMELINE_DURATION,
           times: scaleTimes,
           ease: ["linear", "easeInOut", "easeInOut", "linear"],
-          repeat: Infinity,
-          repeatType: "reverse",
         },
         scaleY: {
           duration: TIMELINE_DURATION,
           times: scaleTimes,
           ease: ["linear", "easeInOut", "easeInOut", "linear"],
-          repeat: Infinity,
-          repeatType: "reverse",
         },
       }}
     >
@@ -122,8 +116,6 @@ function AxisLine({
           duration: TIMELINE_DURATION,
           times,
           ease,
-          repeat: Infinity,
-          repeatType: "reverse",
         },
       }}
     >

@@ -15,6 +15,9 @@ interface TicketStatus {
   error: string | null;
 }
 
+// Base URL of the NestJS / Strapi backend — must match use-booking-status.ts.
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
+
 /** Fetches the logged-in LINE user's booking QR for the entry/home pass cards. */
 export function useTicket(): TicketStatus {
   const { ready, profile } = useLiff();
@@ -29,10 +32,15 @@ export function useTicket(): TicketStatus {
       setError("Log in with LINE to view your pass.");
       return;
     }
+    if (!API_BASE) {
+      setLoading(false);
+      setError("Backend URL not configured (NEXT_PUBLIC_API_URL).");
+      return;
+    }
 
     let cancelled = false;
 
-    fetch(`/api/ticket?userId=${encodeURIComponent(profile.userId)}`, {
+    fetch(`${API_BASE}/ticket?userId=${encodeURIComponent(profile.userId)}`, {
       cache: "no-store",
     })
       .then(async (res) => {
