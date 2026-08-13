@@ -8,15 +8,13 @@ export function ConfirmAtmosphere() {
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
       {/* Bottom-left red glow */}
-      <div className="absolute left-[-102px] top-[484px] flex h-[437px] w-[456px] items-center justify-center">
-        <div className="flex-none -scale-y-100 rotate-[-67deg]">
-          <div className="relative h-[358px] w-[322px]">
-            <img
-              src={glowEllipse9}
-              alt=""
-              className="absolute inset-[-50%_-56%] size-full max-w-none"
-            />
-          </div>
+      <div className="absolute right-0 top-[376px] flex h-[715px] w-[706px] items-center justify-center">
+        <div className="relative h-[532px] w-[549px] -rotate-[67deg] -scale-y-100">
+          <img
+            src={glowEllipse9}
+            alt=""
+            className="absolute inset-[-34%_-33%] max-w-none size-full"
+          />
         </div>
       </div>
 
