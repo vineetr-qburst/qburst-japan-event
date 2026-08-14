@@ -1,14 +1,9 @@
 /**
- * Figma frame width (node 5115:13679). Offsets are emitted in `cqw` so the
+ * Figma frame width (node 5115:13387). Offsets are emitted in `cqw` so the
  * composition stays locked together as the layout column changes width.
- *
- * Figma includes a 94px mobile status+header we don't render — subtract it
- * from every top so the atmosphere aligns with the in-app content.
  */
 const FRAME = 402;
-const HEADER = 94;
 const u = (px: number) => `${((px / FRAME) * 100).toFixed(4)}cqw`;
-const top = (px: number) => u(px - HEADER);
 
 export function ConfirmAtmosphere() {
   return (
@@ -16,21 +11,19 @@ export function ConfirmAtmosphere() {
       aria-hidden
       className="@container pointer-events-none absolute inset-0 overflow-hidden"
     >
-      {/* Bottom-left red glow — Figma 5115:13835. #D62828 has no theme token. */}
+      {/* Bottom-left red glow — Figma 5115:13388. #D62828 has no theme token. */}
       <div
-        className="absolute flex items-center justify-center"
+        className="absolute bottom-0 left-0 flex -translate-x-1/2 translate-y-1/2 items-center justify-center"
         style={{
-          left: u(-102),
-          top: top(484),
-          width: u(455.839),
-          height: u(436.89),
+          width: u(705.625),
+          height: u(714.525),
         }}
       >
         <div
           className="rounded-full"
           style={{
-            width: u(321.67),
-            height: u(357.864),
+            width: u(549),
+            height: u(532),
             transform: "scaleY(-1) rotate(-66.73deg)",
             background:
               "linear-gradient(75.09deg, #D62828 14%, transparent 90%)",
@@ -40,12 +33,12 @@ export function ConfirmAtmosphere() {
         />
       </div>
 
-      {/* Top-right green glow — Figma 5115:13836 */}
+      {/* Top-right green glow — Figma 5115:13605 */}
       <div
         className="absolute flex items-center justify-center"
         style={{
           left: u(128),
-          top: top(-193),
+          top: u(-193),
           width: u(646.689),
           height: u(651.892),
         }}
