@@ -120,6 +120,10 @@ const EVENT_POPULATE = [
   "populate[event_speakers][populate][speaker_type]=true",
 ].join("&");
 
+const isStaticExport =
+  (process.env.NEXT_OUTPUT ??
+    (process.env.NODE_ENV === "production" ? "export" : undefined)) === "export";
+
 function publicMediaUrl(url: string | undefined, publicBase: string): string | undefined {
   if (!url) return undefined;
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
@@ -152,7 +156,8 @@ export async function getEvent(
 
   try {
     const res = await fetch(
-      `${apiBase}/api/events/${encodeURIComponent(eventId)}?${EVENT_POPULATE}`
+      `${apiBase}/api/events/${encodeURIComponent(eventId)}?${EVENT_POPULATE}`,
+      isStaticExport ? { cache: "force-cache" } : { cache: "no-store" },
     );
 
     if (!res.ok) {
