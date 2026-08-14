@@ -38,7 +38,7 @@ export function ConfirmAtmosphere() {
         className="absolute flex items-center justify-center"
         style={{
           left: u(128),
-          top: u(-193),
+          top: u(-300),
           width: u(646.689),
           height: u(651.892),
         }}
