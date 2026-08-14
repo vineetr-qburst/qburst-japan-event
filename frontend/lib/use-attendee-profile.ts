@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLiff, type AttendeeProfile } from "./liff-provider";
+import { API_BASE } from "./api-base";
 
 interface AttendeeProfileStatus {
   loading: boolean;
@@ -9,8 +10,6 @@ interface AttendeeProfileStatus {
   error: string | null;
   refetch: () => void;
 }
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 /**
  * Reads the logged-in attendee from `GET /api/me`. The login exchange already
@@ -24,12 +23,6 @@ export function useAttendeeProfile(): AttendeeProfileStatus {
   const [error, setError] = useState<string | null>(null);
 
   const fetchProfile = useCallback(async () => {
-    if (!API_BASE) {
-      console.warn("NEXT_PUBLIC_API_URL is not set; profile unavailable.");
-      setLoading(false);
-      return;
-    }
-
     const jwt =
       sessionToken ||
       (typeof window !== "undefined"

@@ -25,7 +25,11 @@
         "images"
       ]
     },
-    "event_date_time": {
+    "event_date_time_from": {
+      "type": "datetime",
+      "required": true
+    },
+    "event_date_time_to": {
       "type": "datetime",
       "required": true
     },

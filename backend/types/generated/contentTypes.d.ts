@@ -460,6 +460,7 @@ export interface ApiAttendeeAttendee extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     email: Schema.Attribute.Email & Schema.Attribute.Unique;
+    is_oc_member: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     lineUID: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.Unique;
@@ -617,7 +618,8 @@ export interface ApiEventEvent extends Struct.CollectionTypeSchema {
       'oneToMany',
       'api::event-agenda.event-agenda'
     >;
-    event_date_time: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    event_date_time_from: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    event_date_time_to: Schema.Attribute.DateTime & Schema.Attribute.Required;
     event_speakers: Schema.Attribute.Relation<
       'oneToMany',
       'api::event-speaker.event-speaker'

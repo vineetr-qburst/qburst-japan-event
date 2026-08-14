@@ -41,6 +41,11 @@
       "relation": "oneToMany",
       "target": "api::user-event.user-event",
       "mappedBy": "attendee"
+    },
+    "is_oc_member": {
+      "type": "boolean",
+      "required": false,
+      "default": false
     }
   }
 }

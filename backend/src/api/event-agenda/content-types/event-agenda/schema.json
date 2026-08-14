@@ -11,6 +11,10 @@
   },
   "pluginOptions": {},
   "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
     "event": {
       "type": "relation",
       "relation": "manyToOne",
@@ -27,10 +31,6 @@
     },
     "sort_order": {
       "type": "integer"
-    },
-    "title": {
-      "type": "string",
-      "required": true
     },
     "description": {
       "type": "text"
