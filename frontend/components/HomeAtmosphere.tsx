@@ -4,44 +4,64 @@ import { motion, useReducedMotion } from "motion/react";
 import { useBookingStatus } from "@/lib/use-booking-status";
 
 const gridUnion = "/home/grid-union.svg";
-const glowTop = "/home/glow-top.svg";
-const glowBottom = "/home/glow-bottom.svg";
-const starDeco = "/home/star-deco.svg";
-const lineH = "/home/line-h.svg";
+
+/**
+ * Figma frame width (node 5101:11605). Offsets are emitted in `cqw` so the
+ * composition stays locked together as the layout column changes width.
+ */
+const FRAME = 402;
+const u = (px: number) => `${((px / FRAME) * 100).toFixed(4)}cqw`;
 
 const TIMELINE_DURATION = 8;
 
-/** Figma CUSTOM_SPRING easing from motion context */
+/** Figma CUSTOM_SPRING easing from the constellation motion context. */
 const springEase = (t: number) =>
   1 -
   Math.exp(-t * 7.6657) *
     (Math.cos(t * 6.7605) + 1.1339 * Math.sin(t * 6.7605));
 
+const STAR_CLIP =
+  "polygon(50% 0%, 61.6% 34.4%, 100% 50%, 61.6% 65.6%, 50% 100%, 38.4% 65.6%, 0% 50%, 38.4% 34.4%)";
+
 type SparkleProps = {
-  className?: string;
+  left: number;
+  top: number;
   opacityTimes: number[];
   scaleTimes: number[];
   animate: boolean;
 };
 
-function Sparkle({ className, opacityTimes, scaleTimes, animate }: SparkleProps) {
+function Sparkle({
+  left,
+  top,
+  opacityTimes,
+  scaleTimes,
+  animate,
+}: SparkleProps) {
   const reduceMotion = useReducedMotion();
 
   if (!animate) {
     return null;
   }
 
+  const box = {
+    left: u(left),
+    top: u(top),
+    width: u(16),
+    height: u(17),
+    clipPath: STAR_CLIP,
+  };
+
   if (reduceMotion) {
     return (
-      <div className={className}>
-        <img src={starDeco} alt="" width={16} height={17} className="size-full" />
-      </div>
+      <div className="absolute overflow-hidden bg-green-500" style={box} />
     );
   }
 
   return (
     <motion.div
-      className={className}
+      className="absolute overflow-hidden bg-green-500"
+      style={box}
       initial={{ opacity: 0, scaleX: 1, scaleY: -1 }}
       animate={{
         opacity: [0, 0, 1, 1],
@@ -65,27 +85,26 @@ function Sparkle({ className, opacityTimes, scaleTimes, animate }: SparkleProps)
           ease: ["linear", "easeInOut", "easeInOut", "linear"],
         },
       }}
-    >
-      <img src={starDeco} alt="" width={16} height={17} className="size-full" />
-    </motion.div>
+    />
   );
 }
 
 type AxisLineProps = {
-  className?: string;
-  width: number;
+  left: number;
+  top: number;
+  length: number;
   axis: "x" | "y";
   from: number;
   times: number[];
   ease: Array<"linear" | "easeInOut" | "easeOut">;
-  /** Static layout rotation wrapper (compose separately from motion transform) */
   rotateClassName?: string;
   animate: boolean;
 };
 
 function AxisLine({
-  className,
-  width,
+  left,
+  top,
+  length,
   axis,
   from,
   times,
@@ -100,12 +119,19 @@ function AxisLine({
   }
 
   const keyframes = times.length === 3 ? [from, 0, 0] : [from, from, 0, 0];
+  const horizontal = axis === "x";
 
   const line = (
-    <div className="relative h-0" style={{ width }}>
-      <div className="absolute inset-[-0.75px_-4%]">
-        <img src={lineH} alt="" className="block size-full max-w-none" />
-      </div>
+    <div className="relative h-0" style={{ width: u(length) }}>
+      <div
+        className="absolute opacity-50"
+        style={{
+          inset: `${u(-0.75)} -4%`,
+          background:
+            "linear-gradient(90deg, var(--color-green-500) 50%, transparent 100%)",
+          borderRadius: 9999,
+        }}
+      />
     </div>
   );
 
@@ -115,13 +141,28 @@ function AxisLine({
     line
   );
 
+  const placement = {
+    left: u(left),
+    top: u(top),
+    width: horizontal ? u(length) : 0,
+    height: horizontal ? 0 : u(length),
+  };
+
   if (reduceMotion) {
-    return <div className={className}>{oriented}</div>;
+    return (
+      <div
+        className="absolute flex items-center justify-center"
+        style={placement}
+      >
+        {oriented}
+      </div>
+    );
   }
 
   return (
     <motion.div
-      className={className}
+      className="absolute flex items-center justify-center"
+      style={placement}
       initial={{ [axis]: from }}
       animate={{ [axis]: keyframes }}
       transition={{
@@ -139,28 +180,46 @@ function AxisLine({
 
 export function HomeAtmosphere() {
   const { cacheReady, booked } = useBookingStatus();
-  // Wait for the cached status so an already-booked attendee never sees the
-  // constellation animation start and then cut out.
   const animate = cacheReady && !booked;
 
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="@container pointer-events-none absolute inset-0 overflow-hidden"
     >
-      {/* Top green glow */}
-      <div className="absolute left-[4.5rem] top-[-10rem] flex h-[474px] w-[430px] items-center justify-center">
-        <div className="relative h-[329px] w-[396px] rotate-[73deg]">
-          <img
-            src={glowTop}
-            alt=""
-            className="absolute inset-[-97%_-80%] max-w-none size-full"
-          />
-        </div>
+      {/* Top green glow — Figma 5101:11606 */}
+      <div
+        className="absolute flex items-center justify-center"
+        style={{
+          left: u(153.77),
+          top: u(-87.12),
+          width: u(349.11),
+          height: u(385.143),
+        }}
+      >
+        <div
+          className="rounded-full opacity-80"
+          style={{
+            width: u(321.121),
+            height: u(266.822),
+            transform: "rotate(72.99deg)",
+            background:
+              "linear-gradient(73.71deg, var(--color-green-500) 0%, var(--background) 69%)",
+            filter: "blur(159px)",
+          }}
+        />
       </div>
 
-      {/* Grid / constellation plane */}
-      <div className="absolute left-[-2px] top-[94px] h-[699px] w-[493px] max-w-none">
+      {/* Grid + baked-in stars — Figma Union 5101:11608 */}
+      <div
+        className="absolute"
+        style={{
+          left: u(-2.17),
+          top: u(94),
+          width: u(493.167),
+          height: u(699),
+        }}
+      >
         <img
           src={gridUnion}
           alt=""
@@ -168,10 +227,11 @@ export function HomeAtmosphere() {
         />
       </div>
 
-      {/* Animated constellation lines — positions from Figma (402px frame) */}
+      {/* Constellation — Figma motion timeline, 402px-frame positions */}
       <AxisLine
-        className="absolute left-[240px] top-[211px] flex h-0 w-[42px] items-center justify-center"
-        width={42}
+        left={240}
+        top={211}
+        length={42}
         axis="x"
         from={-200}
         times={[0, 0.6028, 1]}
@@ -180,8 +240,9 @@ export function HomeAtmosphere() {
         animate={animate}
       />
       <AxisLine
-        className="absolute left-[309px] top-[211px] h-0 w-5"
-        width={20}
+        left={309}
+        top={211}
+        length={20}
         axis="x"
         from={200}
         times={[0, 0.532, 0.8829, 1]}
@@ -189,8 +250,9 @@ export function HomeAtmosphere() {
         animate={animate}
       />
       <AxisLine
-        className="absolute left-[346px] top-[235px] flex h-5 w-0 items-center justify-center"
-        width={20}
+        left={346}
+        top={235}
+        length={20}
         axis="y"
         from={-200}
         times={[0, 0.2293, 0.8679, 1]}
@@ -199,8 +261,9 @@ export function HomeAtmosphere() {
         animate={animate}
       />
       <AxisLine
-        className="absolute left-[309px] top-[270px] flex h-0 w-6 items-center justify-center"
-        width={24}
+        left={309}
+        top={270}
+        length={24}
         axis="x"
         from={-200}
         times={[0, 0.0334, 0.7344, 1]}
@@ -209,8 +272,9 @@ export function HomeAtmosphere() {
         animate={animate}
       />
       <AxisLine
-        className="absolute left-[346px] top-[277px] flex h-[18px] w-0 items-center justify-center"
-        width={18}
+        left={346}
+        top={277}
+        length={18}
         axis="y"
         from={200}
         times={[0, 0.209, 0.5979, 1]}
@@ -219,8 +283,9 @@ export function HomeAtmosphere() {
         animate={animate}
       />
       <AxisLine
-        className="absolute left-[288px] top-[176px] flex h-[21px] w-0 items-center justify-center"
-        width={21}
+        left={288}
+        top={176}
+        length={21}
         axis="y"
         from={-200}
         times={[0, 0.0644, 0.4539, 1]}
@@ -229,8 +294,9 @@ export function HomeAtmosphere() {
         animate={animate}
       />
       <AxisLine
-        className="absolute left-[288px] top-[238px] flex h-8 w-0 items-center justify-center"
-        width={32}
+        left={288}
+        top={238}
+        length={32}
         axis="y"
         from={200}
         times={[0, 0.6124, 1]}
@@ -240,27 +306,40 @@ export function HomeAtmosphere() {
       />
 
       <Sparkle
-        className="absolute left-[280px] top-[202px] size-4 overflow-hidden"
+        left={280}
+        top={202}
         opacityTimes={[0, 0.494, 0.6125, 1]}
         scaleTimes={[0, 0.494, 0.5532, 0.5979, 1]}
         animate={animate}
       />
       <Sparkle
-        className="absolute left-[338px] top-[261px] size-4 overflow-hidden"
+        left={338}
+        top={261}
         opacityTimes={[0, 0.5979, 0.7164, 1]}
         scaleTimes={[0, 0.5979, 0.6571, 0.7018, 1]}
         animate={animate}
       />
 
-      {/* Bottom red glow */}
-      <div className="absolute right-0 top-[376px] flex h-[715px] w-[706px] items-center justify-center">
-        <div className="relative h-[532px] w-[549px] -rotate-[67deg] -scale-y-100">
-          <img
-            src={glowBottom}
-            alt=""
-            className="absolute inset-[-34%_-33%] max-w-none size-full"
-          />
-        </div>
+      {/* Bottom red glow — pinned to the bottom-left corner. #D62828 has no theme token. */}
+      <div
+        className="absolute bottom-0 left-0 flex -translate-x-1/2 translate-y-1/2 items-center justify-center"
+        style={{
+          width: u(705.625),
+          height: u(714.525),
+        }}
+      >
+        <div
+          className="rounded-full"
+          style={{
+            width: u(549),
+            height: u(532),
+            transform: "scaleY(-1) rotate(-66.73deg)",
+            background:
+              "linear-gradient(75.09deg, #D62828 14%, transparent 90%)",
+            opacity: 0.25,
+            filter: "blur(90px)",
+          }}
+        />
       </div>
     </div>
   );

@@ -93,6 +93,7 @@ export function LiffProvider({ children }: { children: ReactNode }) {
 
         if (isLoggedIn) {
           const p = await liffModule.getProfile();
+          
           if (cancelled) return;
           setProfile({
             userId: p.userId,

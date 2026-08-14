@@ -1,34 +1,66 @@
-const glowEllipse9 = "/confirm/glow-ellipse-9.svg";
-const glowEllipse8 = "/confirm/glow-ellipse-8.svg";
+/**
+ * Figma frame width (node 5115:13679). Offsets are emitted in `cqw` so the
+ * composition stays locked together as the layout column changes width.
+ *
+ * Figma includes a 94px mobile status+header we don't render — subtract it
+ * from every top so the atmosphere aligns with the in-app content.
+ */
+const FRAME = 402;
+const HEADER = 94;
+const u = (px: number) => `${((px / FRAME) * 100).toFixed(4)}cqw`;
+const top = (px: number) => u(px - HEADER);
 
 export function ConfirmAtmosphere() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="@container pointer-events-none absolute inset-0 overflow-hidden"
     >
-      {/* Bottom-left red glow */}
-      <div className="absolute right-0 top-[376px] flex h-[715px] w-[706px] items-center justify-center">
-        <div className="relative h-[532px] w-[549px] -rotate-[67deg] -scale-y-100">
-          <img
-            src={glowEllipse9}
-            alt=""
-            className="absolute inset-[-34%_-33%] max-w-none size-full"
-          />
-        </div>
+      {/* Bottom-left red glow — Figma 5115:13835. #D62828 has no theme token. */}
+      <div
+        className="absolute flex items-center justify-center"
+        style={{
+          left: u(-102),
+          top: top(484),
+          width: u(455.839),
+          height: u(436.89),
+        }}
+      >
+        <div
+          className="rounded-full"
+          style={{
+            width: u(321.67),
+            height: u(357.864),
+            transform: "scaleY(-1) rotate(-66.73deg)",
+            background:
+              "linear-gradient(75.09deg, #D62828 14%, transparent 90%)",
+            opacity: 0.25,
+            filter: "blur(90px)",
+          }}
+        />
       </div>
 
-      {/* Top-right green glow */}
-      <div className="absolute left-[128px] top-[-193px] flex h-[652px] w-[647px] items-center justify-center">
-        <div className="flex-none rotate-[67deg]">
-          <div className="relative h-[489px] w-[499px]">
-            <img
-              src={glowEllipse8}
-              alt=""
-              className="absolute inset-[-65%_-64%] size-full max-w-none"
-            />
-          </div>
-        </div>
+      {/* Top-right green glow — Figma 5115:13836 */}
+      <div
+        className="absolute flex items-center justify-center"
+        style={{
+          left: u(128),
+          top: top(-193),
+          width: u(646.689),
+          height: u(651.892),
+        }}
+      >
+        <div
+          className="rounded-full opacity-80"
+          style={{
+            width: u(499.201),
+            height: u(489.263),
+            transform: "rotate(66.73deg)",
+            background:
+              "linear-gradient(73.71deg, var(--color-green-500) 0%, var(--background) 69%)",
+            filter: "blur(159px)",
+          }}
+        />
       </div>
     </div>
   );
