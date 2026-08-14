@@ -6,17 +6,39 @@ const strapiUrl = (
   "http://localhost:1337"
 ).replace(/\/$/, "");
 
+/**
+ * Build mode for production:
+ * - `export` (default in production) → static SSG (`out/`), no Node server
+ * - `app` → `next start` Node server (rewrites to Strapi work)
+ * - `standalone` → Docker-friendly Node server (`.next/standalone`)
+ *
+ * Dev (`next dev`) never sets output so the local server + rewrites work.
+ */
+const nextOutput =
+  process.env.NEXT_OUTPUT ??
+  (process.env.NODE_ENV === "production" ? "export" : undefined);
+
+const isStaticExport = nextOutput === "export";
+
 const nextConfig: NextConfig = {
-  // Static export only for production. `next dev` needs a server so /api
-  // can be rewritten to Strapi (avoids browser CORS to a second origin).
-  ...(process.env.NODE_ENV === "production" ? { output: "export" as const } : {}),
+  ...(nextOutput === "export" ? { output: "export" as const } : {}),
+  ...(nextOutput === "standalone" ? { output: "standalone" as const } : {}),
   allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok.io"],
-  async rewrites() {
-    return [
-      { source: "/api/:path*", destination: `${strapiUrl}/api/:path*` },
-      { source: "/uploads/:path*", destination: `${strapiUrl}/uploads/:path*` },
-    ];
-  },
+  // Rewrites are not supported with `output: "export"` — SSG browsers call
+  // NEXT_PUBLIC_API_URL directly. App/standalone keep the /api proxy.
+  ...(!isStaticExport
+    ? {
+        async rewrites() {
+          return [
+            { source: "/api/:path*", destination: `${strapiUrl}/api/:path*` },
+            {
+              source: "/uploads/:path*",
+              destination: `${strapiUrl}/uploads/:path*`,
+            },
+          ];
+        },
+      }
+    : {}),
   images: {
     unoptimized: true,
   },
