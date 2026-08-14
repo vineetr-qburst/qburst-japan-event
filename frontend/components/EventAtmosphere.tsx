@@ -1,65 +1,121 @@
 const atmosphere = "/event/atmosphere.png";
-const glowEllipse8 = "/event/glow-ellipse-8.svg";
-const glowEllipse7 = "/event/glow-ellipse-7.svg";
-const glowEllipse5 = "/event/glow-ellipse-5.svg";
+
+/**
+ * Figma frame width (node 5105:11890). Offsets are emitted in `cqw` so the
+ * composition stays locked together as the layout column changes width.
+ *
+ * Figma includes a 94px mobile status+header we don't render — subtract it
+ * from every top so the atmosphere aligns with the in-app content.
+ */
+const FRAME = 402;
+const HEADER = 94;
+const u = (px: number) => `${((px / FRAME) * 100).toFixed(4)}cqw`;
+const top = (px: number) => u(px - HEADER);
 
 export function EventAtmosphere() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="@container pointer-events-none absolute inset-0 overflow-hidden"
     >
-      {/* Mid-left red glow */}
-      <div className="absolute left-[calc(50%-193px)] top-[536px] flex h-[427px] w-[421px] -translate-x-1/2 items-center justify-center">
-        <div className="flex-none -scale-y-100 rotate-[-67deg]">
-          <div className="relative h-[318px] w-[328px]">
-            <img
-              src={glowEllipse8}
-              alt=""
-              className="absolute inset-[-100%_-97%] size-full max-w-none"
-            />
-          </div>
-        </div>
+      {/* Mid-left green glow — Figma 5115:13206 */}
+      <div
+        className="absolute flex items-center justify-center"
+        style={{
+          left: u(-207),
+          top: top(536),
+          width: u(421.192),
+          height: u(426.505),
+        }}
+      >
+        <div
+          className="rounded-full opacity-80"
+          style={{
+            width: u(327.702),
+            height: u(317.555),
+            transform: "scaleY(-1) rotate(-66.73deg)",
+            background:
+              "linear-gradient(73.71deg, var(--color-green-500) 0%, var(--background) 69%)",
+            filter: "blur(159px)",
+          }}
+        />
       </div>
 
-      {/* Top atmosphere image */}
-      <div className="absolute left-1/2 top-[-397px] flex h-[985px] w-[1177px] -translate-x-1/2 items-center justify-center mix-blend-screen">
-        <div className="relative h-[716px] w-[961px] rotate-[-18deg]">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <img
-              src={atmosphere}
-              alt=""
-              className="absolute h-[89.59%] left-[-0.04%] max-w-none top-0 w-[100.08%]"
-            />
-          </div>
-        </div>
-      </div>
-      {/* <div className={`w-[961px] h-[716px] rotate-[-17.842deg] aspect-[51/38] bg-gray-300 bg-[url(${atmosphere})] bg-no-repeat bg-[position:-0.431px_0px] bg-[size:100.076%_89.592%] mix-blend-screen`}>
-
-      </div> */}
-
-      {/* Upper soft glow */}
-      <div className="absolute left-[calc(50%-91px)] top-[-129px] flex h-[461px] w-[611px] -translate-x-1/2 items-center justify-center">
-        <div className="flex-none -rotate-90 -scale-y-100">
-          <div className="relative h-[611px] w-[461px]">
-            <img
-              src={glowEllipse7}
-              alt=""
-              className="absolute inset-[-18%_-23%] size-full max-w-none"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom-right glow */}
-      <div className="absolute right-0 top-[376px] flex h-[715px] w-[706px] items-center justify-center">
-        <div className="relative h-[532px] w-[549px] -rotate-[67deg] -scale-y-100">
+      {/* Top atmosphere image — Figma 5105:12095 */}
+      <div
+        className="absolute flex items-center justify-center mix-blend-screen"
+        style={{
+          left: u(-387),
+          top: top(-296),
+          width: u(1134.156),
+          height: u(976.004),
+        }}
+      >
+        <div
+          className="relative overflow-hidden"
+          style={{
+            width: u(961),
+            height: u(716),
+            transform: "rotate(-17.84deg)",
+          }}
+        >
           <img
-            src={glowEllipse5}
+            src={atmosphere}
             alt=""
-            className="absolute inset-[-34%_-33%] max-w-none size-full"
+            className="absolute max-w-none"
+            style={{
+              height: "89.59%",
+              left: "-0.04%",
+              top: 0,
+              width: "100.08%",
+            }}
           />
         </div>
+      </div>
+
+      {/* Soft dark vignette over atmosphere — Figma 5105:12097 */}
+      <div
+        className="absolute flex items-center justify-center"
+        style={{
+          left: u(-138),
+          top: top(186),
+          width: u(611),
+          height: u(461),
+        }}
+      >
+        <div
+          className="rounded-full bg-background"
+          style={{
+            width: u(461),
+            height: u(611),
+            transform: "rotate(-90deg) scaleY(-1)",
+            filter: "blur(54px)",
+          }}
+        />
+      </div>
+
+      {/* Bottom-right red glow — Figma 5115:12428. #D62828 has no theme token. */}
+      <div
+        className="absolute flex items-center justify-center"
+        style={{
+          left: u(318.22),
+          bottom: u(19),
+          width: u(326.045),
+          height: u(330.158),
+        }}
+      >
+        <div
+          className="rounded-full"
+          style={{
+            width: u(253.674),
+            height: u(245.819),
+            transform: "scaleY(-1) rotate(-66.73deg)",
+            background:
+              "linear-gradient(75.09deg, #D62828 14%, transparent 90%)",
+            opacity: 0.25,
+            filter: "blur(90px)",
+          }}
+        />
       </div>
     </div>
   );
